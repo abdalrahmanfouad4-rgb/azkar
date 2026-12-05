@@ -13,77 +13,137 @@
 
 body {
     margin: 0;
-    font-family: Tahoma, Arial;
-    background: #f5f7f1;
-    color: #234b36;
-    text-align: center;
+    font-family: Tahoma, Arial, sans-serif;
+    background: #f4f7f1;
+    color: #244b36;
 }
 
 header {
-    background: #174d35;
+    background: linear-gradient(135deg, #103c2b, #26734d);
     color: white;
-    padding: 30px 15px;
-    border-bottom: 5px solid #c6a34a;
+    text-align: center;
+    padding: 45px 15px;
+    border-bottom: 5px solid #d4b45c;
 }
 
 header h1 {
-    color: #e6c66b;
+    color: #e8cb78;
+    font-size: 27px;
+}
+
+header p {
+    font-size: 17px;
 }
 
 .container {
-    max-width: 750px;
+    max-width: 850px;
     margin: 30px auto;
     padding: 15px;
 }
 
-.buttons button {
-    background: #174d35;
-    color: white;
-    border: 0;
-    padding: 14px 30px;
-    margin: 8px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 17px;
+.tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
 }
 
-.buttons button:hover {
-    background: #c6a34a;
+.tabs button {
+    flex: 1;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: #dce8dd;
+    color: #17452e;
+    font-size: 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tabs button.active {
+    background: #175638;
+    color: white;
+}
+
+h2 {
+    text-align: center;
+    color: #175638;
 }
 
 .card {
     background: white;
     padding: 25px;
-    margin: 20px 0;
+    margin: 18px 0;
     border-radius: 15px;
-    box-shadow: 0 3px 12px #0001;
-    border-right: 5px solid #c6a34a;
+    border-right: 5px solid #c7a34d;
+    box-shadow: 0 4px 15px #0000000d;
 }
 
 .card p {
     font-size: 21px;
     line-height: 2;
+    text-align: center;
 }
 
-.count {
-    color: #b28a29;
-    font-size: 20px;
+.counter {
+    text-align: center;
+    color: #b28b32;
+    font-weight: bold;
+    font-size: 19px;
+    margin: 15px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.actions button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.count-btn {
+    background: #175638;
+    color: white;
+}
+
+.reset-btn {
+    background: #eee5cc;
+    color: #684f1d;
+}
+
+.copy-btn {
+    background: #e4eee7;
+    color: #175638;
+}
+
+.done {
+    color: #198754;
+    text-align: center;
     font-weight: bold;
 }
 
-.card button {
-    background: #174d35;
+footer {
+    background: #103c2b;
     color: white;
-    border: none;
-    padding: 12px 30px;
-    border-radius: 8px;
-    cursor: pointer;
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
 }
 
-footer {
-    background: #174d35;
-    color: white;
-    padding: 20px;
+@media(max-width: 500px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .card p {
+        font-size: 18px;
+    }
 }
 </style>
 </head>
@@ -92,30 +152,40 @@ footer {
 
 <header>
     <h1>بسم الله الرحمن الرحيم</h1>
-    <h2>🌙 أذكار الصباح والمساء 🌙</h2>
+    <h2 style="color:#e8cb78">🌙 أذكار الصباح والمساء 🌙</h2>
     <p>ألا بذكر الله تطمئن القلوب</p>
 </header>
 
 <div class="container">
 
-    <div class="buttons">
-        <button onclick="showAzkar('morning')">أذكار الصباح</button>
-        <button onclick="showAzkar('evening')">أذكار المساء</button>
+    <div class="tabs">
+        <button id="morningBtn" class="active"
+        onclick="showAzkar('morning')">
+            ☀️ أذكار الصباح
+        </button>
+
+        <button id="eveningBtn"
+        onclick="showAzkar('evening')">
+            🌙 أذكار المساء
+        </button>
     </div>
+
+    <h2 id="sectionTitle">أذكار الصباح</h2>
 
     <div id="azkar"></div>
 
 </div>
 
 <footer>
-    صدقة جارية - نسألكم الدعاء
+    صدقة جارية - نسألكم الدعاء 🤍
 </footer>
 
 <script>
-const data = {
+
+const azkar = {
     morning: [
         {
-            text: "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+            text: "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده.",
             count: 1
         },
         {
@@ -125,12 +195,20 @@ const data = {
         {
             text: "سبحان الله وبحمده.",
             count: 100
+        },
+        {
+            text: "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.",
+            count: 1
+        },
+        {
+            text: "اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",
+            count: 1
         }
     ],
 
     evening: [
         {
-            text: "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+            text: "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها.",
             count: 1
         },
         {
@@ -140,16 +218,46 @@ const data = {
         {
             text: "سبحان الله وبحمده.",
             count: 100
+        },
+        {
+            text: "اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.",
+            count: 1
+        },
+        {
+            text: "اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",
+            count: 1
         }
     ]
 };
 
+let currentType = "morning";
+let counters = {};
+
 function showAzkar(type) {
+
+    currentType = type;
     const container = document.getElementById("azkar");
+
     container.innerHTML = "";
 
-    data[type].forEach((zekr) => {
-        let current = 0;
+    document.getElementById("sectionTitle").textContent =
+        type === "morning" ? "أذكار الصباح ☀️" : "أذكار المساء 🌙";
+
+    document.getElementById("morningBtn").classList.toggle(
+        "active", type === "morning"
+    );
+
+    document.getElementById("eveningBtn").classList.toggle(
+        "active", type === "evening"
+    );
+
+    azkar[type].forEach((zekr, index) => {
+
+        const key = type + index;
+
+        if (counters[key] === undefined) {
+            counters[key] = 0;
+        }
 
         const card = document.createElement("div");
         card.className = "card";
@@ -157,31 +265,77 @@ function showAzkar(type) {
         const text = document.createElement("p");
         text.textContent = zekr.text;
 
-        const count = document.createElement("div");
-        count.className = "count";
-        count.textContent = `التكرار: ${current} / ${zekr.count}`;
+        const counter = document.createElement("div");
+        counter.className = "counter";
 
-        const button = document.createElement("button");
-        button.textContent = "سبّح";
+        const updateCounter = () => {
+            counter.textContent =
+                `التكرار: ${counters[key]} / ${zekr.count}`;
 
-        button.onclick = function() {
-            if (current < zekr.count) {
-                current++;
-                count.textContent = `التكرار: ${current} / ${zekr.count}`;
-            }
-
-            if (current === zekr.count) {
-                button.textContent = "تم الذكر ✓";
-                button.disabled = true;
+            if (counters[key] >= zekr.count) {
+                done.textContent = "✓ اكتمل الذكر، تقبل الله";
+                countButton.disabled = true;
+                countButton.style.opacity = "0.5";
+            } else {
+                done.textContent = "";
+                countButton.disabled = false;
+                countButton.style.opacity = "1";
             }
         };
 
-        card.append(text, count, button);
+        const countButton = document.createElement("button");
+        countButton.className = "count-btn";
+        countButton.textContent = "سبّح";
+
+        const resetButton = document.createElement("button");
+        resetButton.className = "reset-btn";
+        resetButton.textContent = "إعادة العداد";
+
+        const copyButton = document.createElement("button");
+        copyButton.className = "copy-btn";
+        copyButton.textContent = "نسخ الذكر";
+
+        const done = document.createElement("div");
+        done.className = "done";
+
+        countButton.onclick = () => {
+            if (counters[key] < zekr.count) {
+                counters[key]++;
+                updateCounter();
+            }
+        };
+
+        resetButton.onclick = () => {
+            counters[key] = 0;
+            updateCounter();
+        };
+
+        copyButton.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(zekr.text);
+                copyButton.textContent = "تم النسخ ✓";
+                setTimeout(() => {
+                    copyButton.textContent = "نسخ الذكر";
+                }, 1500);
+            } catch {
+                alert("تعذر النسخ من المتصفح");
+            }
+        };
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        actions.append(countButton, resetButton, copyButton);
+
+        card.append(text, counter, done, actions);
         container.appendChild(card);
+
+        updateCounter();
     });
 }
 
 showAzkar("morning");
+
 </script>
 
 </body>
