@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أذكار الصباح والمساء</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, Arial;
+    background: #f5f7f1;
+    color: #234b36;
+    text-align: center;
+}
+
+header {
+    background: #174d35;
+    color: white;
+    padding: 30px 15px;
+    border-bottom: 5px solid #c6a34a;
+}
+
+header h1 {
+    color: #e6c66b;
+}
+
+.container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.buttons button {
+    background: #174d35;
+    color: white;
+    border: 0;
+    padding: 14px 30px;
+    margin: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.buttons button:hover {
+    background: #c6a34a;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #0001;
+    border-right: 5px solid #c6a34a;
+}
+
+.card p {
+    font-size: 21px;
+    line-height: 2;
+}
+
+.count {
+    color: #b28a29;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.card button {
+    background: #174d35;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+footer {
+    background: #174d35;
+    color: white;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>بسم الله الرحمن الرحيم</h1>
+    <h2>🌙 أذكار الصباح والمساء 🌙</h2>
+    <p>ألا بذكر الله تطمئن القلوب</p>
+</header>
+
+<div class="container">
+
+    <div class="buttons">
+        <button onclick="showAzkar('morning')">أذكار الصباح</button>
+        <button onclick="showAzkar('evening')">أذكار المساء</button>
+    </div>
+
+    <div id="azkar"></div>
+
+</div>
+
+<footer>
+    صدقة جارية - نسألكم الدعاء
+</footer>
+
+<script>
+const data = {
+    morning: [
+        {
+            text: "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+            count: 1
+        },
+        {
+            text: "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً.",
+            count: 3
+        },
+        {
+            text: "سبحان الله وبحمده.",
+            count: 100
+        }
+    ],
+
+    evening: [
+        {
+            text: "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+            count: 1
+        },
+        {
+            text: "رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً.",
+            count: 3
+        },
+        {
+            text: "سبحان الله وبحمده.",
+            count: 100
+        }
+    ]
+};
+
+function showAzkar(type) {
+    const container = document.getElementById("azkar");
+    container.innerHTML = "";
+
+    data[type].forEach((zekr) => {
+        let current = 0;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const text = document.createElement("p");
+        text.textContent = zekr.text;
+
+        const count = document.createElement("div");
+        count.className = "count";
+        count.textContent = `التكرار: ${current} / ${zekr.count}`;
+
+        const button = document.createElement("button");
+        button.textContent = "سبّح";
+
+        button.onclick = function() {
+            if (current < zekr.count) {
+                current++;
+                count.textContent = `التكرار: ${current} / ${zekr.count}`;
+            }
+
+            if (current === zekr.count) {
+                button.textContent = "تم الذكر ✓";
+                button.disabled = true;
+            }
+        };
+
+        card.append(text, count, button);
+        container.appendChild(card);
+    });
+}
+
+showAzkar("morning");
+</script>
+
+</body>
+</html>
