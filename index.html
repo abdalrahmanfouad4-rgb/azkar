@@ -13,9 +13,12 @@ body.dark{--bg:#0f1a14;--ink:#d7e3da;--card:#16241c;--muted:#9fb3a6;--border:#2a
 body{margin:0;font-family:'Tajawal',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s,color .3s;padding-bottom:90px}
 header{background:linear-gradient(135deg,#103c2b,#26734d);color:#fff;text-align:center;padding:34px 15px 30px;border-bottom:5px solid var(--gold);position:relative}
 header h1{margin:0 0 12px;color:#f0d58b;font-size:27px;font-family:'Amiri',serif}
+header h2{margin:0 0 10px;color:#f0d58b;font-size:22px}
 header p{margin:0;font-size:16px}
 #themeBtn{position:absolute;top:15px;left:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
 .container{max-width:900px;margin:25px auto;padding:0 15px}
+.ayah-box{background:var(--card);border-right:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin:0 0 20px;box-shadow:0 4px 15px #0000000d;text-align:center;font-family:'Amiri',serif;font-size:19px;line-height:1.9;color:var(--ink)}
+.ayah-box small{display:block;color:var(--muted);font-family:'Tajawal',sans-serif;font-size:13px;margin-top:6px}
 .prayer-box{background:var(--card);border-right:5px solid var(--green);border-radius:12px;padding:16px 18px;margin:0 0 20px;box-shadow:0 4px 15px #0000000d}
 .prayer-title{text-align:center;color:var(--green);font-weight:bold;margin-bottom:12px;font-size:17px}
 body.dark .prayer-title{color:#cfe3d6}
@@ -26,8 +29,6 @@ body.dark .prayer-item{background:#2a3d30}
 .prayer-item .time{font-size:16px;font-weight:bold;color:var(--green)}
 body.dark .prayer-item .time{color:#e0d3a8}
 .prayer-box small{display:block;text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
-.ayah-box{background:var(--card);border-right:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin:0 0 20px;box-shadow:0 4px 15px #0000000d;text-align:center;font-family:'Amiri',serif;font-size:19px;line-height:1.9;color:var(--ink)}
-.ayah-box small{display:block;color:var(--muted);font-family:'Tajawal',sans-serif;font-size:13px;margin-top:6px}
 .tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
 .tabs button{flex:1 1 calc(50% - 8px);padding:13px 8px;border:0;border-radius:12px;background:#dce8dd;color:var(--green);font-size:15px;font-weight:bold;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .2s}
 body.dark .tabs button{background:#1e3328;color:#cfe3d6}
@@ -74,12 +75,10 @@ footer{background:#103c2b;color:#fff;text-align:center;padding:22px;margin-top:3
 @keyframes pop{from{transform:translateX(-50%) scale(.5);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#103c2b;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;z-index:1000;pointer-events:none}
 .toast.show{opacity:1}
-@media(max-width:550px){header h1{font-size:22px}.card{padding:17px}.card p{font-size:19px;line-height:2}.card-name{font-size:16px}.tabs button{font-size:14px;padding:11px 6px}.big-tap{width:68px;height:68px;font-size:28px}.prayer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){header h1{font-size:22px}header h2{font-size:19px}.card{padding:17px}.card p{font-size:19px;line-height:2}.card-name{font-size:16px}.tabs button{font-size:14px;padding:11px 6px}.big-tap{width:68px;height:68px;font-size:28px}.prayer-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
 <link rel="apple-touch-icon" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
-<!-- مكتبة حساب مواقيت الصلاة محلياً -->
-<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/dist/adhan.min.js"></script>
 </head>
 <body>
 <div style="background:#103c2b;color:#f0d58b;text-align:center;padding:12px;font-size:22px;font-weight:bold;border-bottom:2px solid #d6b45d;">🌙 أذكار المسلم 🌙</div>
@@ -89,10 +88,10 @@ footer{background:#103c2b;color:#fff;text-align:center;padding:22px;margin-top:3
 <p style="color:#f0d58b;">۞ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ۞</p>
 </header>
 <main class="container">
-<div class="prayer-box">
+<div class="prayer-box" id="prayerBox">
 <div class="prayer-title">🕌 مواقيت الصلاة اليوم</div>
 <div class="prayer-grid" id="prayerGrid">جاري التحميل...</div>
-<small>القاهرة، مصر</small>
+<small id="prayerCity">القاهرة، مصر</small>
 </div>
 <div class="ayah-box" id="ayahBox">…</div>
 <div class="tabs">
@@ -206,6 +205,7 @@ const misc = [
 {name:"عند سماع نهيق الحمار أو نباح الكلاب",text:"أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",count:1}
 ];
 
+/* ========== آية اليوم ========== */
 const ayahs = [
 {q:"وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا",s:"الطلاق: 2"},
 {q:"أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",s:"الرعد: 28"},
@@ -222,6 +222,7 @@ const ayahs = [
 const lists = {morning, evening: eveningList, sleep, wake, misc};
 const titles = {morning:"أذكار الصباح ☀️", evening:"أذكار المساء 🌙", sleep:"أذكار النوم 😴", wake:"أذكار الاستيقاظ 🌅", misc:"أذكار متنوعة ✨"};
 
+/* ========== الحالة والحفظ ========== */
 const STORAGE_KEY = "azkar_v2";
 function todayStr(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function loadState(){
@@ -243,6 +244,7 @@ let currentType = state.type;
 let counters = state.counters;
 let selectedKey = null;
 
+/* ========== الوضع الليلي ========== */
 function applyTheme(dark){
  document.body.classList.toggle("dark", dark);
  document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
@@ -258,6 +260,7 @@ function toggleTheme(){
  }
 })();
 
+/* ========== توست ========== */
 let toastTimer;
 function showToast(msg){
  const t = document.getElementById("toast");
@@ -270,8 +273,10 @@ function showToast(msg){
  }, 2200);
 }
 
+/* ========== الاهتزاز ========== */
 function vibrate(ms){try{if(navigator.vibrate) navigator.vibrate(ms);}catch(e){}}
 
+/* ========== عرض الأذكار ========== */
 function showAzkar(type){
  currentType = type;
  const list = lists[type];
@@ -366,6 +371,7 @@ function updateProgress(){
  document.getElementById("progressLabel").textContent = "اكتمل "+completed+" من "+list.length+" ذكرًا";
 }
 
+/* ========== زر التسبيح الكبير ========== */
 document.getElementById("bigTap").onclick = ()=>{
  if(!selectedKey) return;
  if(counters[selectedKey] === undefined) return;
@@ -393,6 +399,7 @@ document.getElementById("bigTap").onclick = ()=>{
  }
 };
 
+/* ========== آية اليوم ========== */
 (function initAyah(){
  const d = new Date();
  const dayIndex = (d.getFullYear()*372 + d.getMonth()*31 + d.getDate()) % ayahs.length;
@@ -400,43 +407,31 @@ document.getElementById("bigTap").onclick = ()=>{
  document.getElementById("ayahBox").innerHTML = "﴿ "+a.q+" ﴾<small>"+a.s+"</small>";
 })();
 
-/* ========== مواقيت الصلاة (حساب محلي بدون إنترنت) ========== */
-function loadPrayerTimes(){
- if(typeof adhan === "undefined"){
-  document.getElementById("prayerGrid").innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;font-size:13px;">تعذر تحميل مكتبة المواقيت</div>';
-  return;
+/* ========== مواقيت الصلاة ========== */
+async function loadPrayerTimes(){
+ try{
+  const res = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5");
+  const data = await res.json();
+  const t = data.data.timings;
+  const prayers = [
+   {name:"الفجر", time:t.Fajr},
+   {name:"الشروق", time:t.Sunrise},
+   {name:"الظهر", time:t.Dhuhr},
+   {name:"العصر", time:t.Asr},
+   {name:"المغرب", time:t.Maghrib},
+   {name:"العشاء", time:t.Isha}
+  ];
+  const grid = document.getElementById("prayerGrid");
+  if(!grid) return;
+  grid.innerHTML = prayers.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
+ }catch(e){
+  const grid = document.getElementById("prayerGrid");
+  if(grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;">تعذر تحميل المواقيت</div>';
  }
- // إحداثيات القاهرة
- const coordinates = new adhan.Coordinates(30.0444, 31.2357);
- const params = adhan.CalculationMethod.Egyptian();
- params.madhab = adhan.Madhab.Shafi;
- const date = new Date();
- const prayerTimes = new adhan.PrayerTimes(coordinates, date, params);
-
- const formatTime = (d) => {
-  let h = d.getHours();
-  const m = d.getMinutes();
-  const ampm = h >= 12 ? 'م' : 'ص';
-  h = h % 12 || 12;
-  return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
- };
-
- const times = [
-  {name:"الفجر", time: formatTime(prayerTimes.fajr)},
-  {name:"الشروق", time: formatTime(prayerTimes.sunrise)},
-  {name:"الظهر", time: formatTime(prayerTimes.dhuhr)},
-  {name:"العصر", time: formatTime(prayerTimes.asr)},
-  {name:"المغرب", time: formatTime(prayerTimes.maghrib)},
-  {name:"العشاء", time: formatTime(prayerTimes.isha)}
- ];
-
- const grid = document.getElementById("prayerGrid");
- grid.innerHTML = times.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
 }
-
-// تشغيل المواقيت
 loadPrayerTimes();
 
+/* ========== إشعارات (اختياري) ========== */
 function askNotify(){
  if(!("Notification" in window)) return;
  if(Notification.permission === "default"){
@@ -450,8 +445,10 @@ document.addEventListener("click", function once(){
  document.removeEventListener("click", once);
 });
 
+/* ========== تشغيل ========== */
 showAzkar(currentType);
 
+/* إظهار إشعار اليوم الجديد بعد تحميل الصفحة */
 window.addEventListener("load", ()=>{
  if(state.newDay){
   setTimeout(()=>{
