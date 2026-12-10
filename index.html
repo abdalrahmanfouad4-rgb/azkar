@@ -398,12 +398,12 @@ document.getElementById("bigTap").onclick = ()=>{
  document.getElementById("ayahBox").innerHTML = "﴿ "+a.q+" ﴾<small>"+a.s+"</small>";
 })();
 
-/* ========== مواقيت الصلاة (حساب محلي) ========== */
+/* ========== مواقيت الصلاة (حساب محلي بدون إنترنت) ========== */
 let nextPrayerInterval = null;
 
 function loadPrayerTimes(){
  if(typeof adhan === "undefined"){
-  document.getElementById("prayerGrid").innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;">تعذر تحميل مكتبة المواقيت</div>';
+  document.getElementById("prayerGrid").innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;font-size:13px;">تعذر تحميل مكتبة المواقيت</div>';
   return;
  }
  // إحداثيات القاهرة
@@ -471,7 +471,7 @@ function updateCountdown(times){
  el.innerHTML = `باقي على <span>${next.name}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
 }
 
-// تحميل المواقيت فوراً عند فتح الصفحة
+// تشغيل المواقيت
 loadPrayerTimes();
 
 function askNotify(){
