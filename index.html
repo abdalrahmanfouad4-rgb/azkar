@@ -82,7 +82,8 @@ footer{background:#103c2b;color:#fff;text-align:center;padding:22px;margin-top:3
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
 <link rel="apple-touch-icon" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
- <link rel="manifest" href="/azkar/manifest.json">
+<!-- مكتبة حساب مواقيت الصلاة محلياً بدون إنترنت -->
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/dist/adhan.min.js"></script>
 </head>
 <body>
 <div style="background:#103c2b;color:#f0d58b;text-align:center;padding:12px;font-size:22px;font-weight:bold;border-bottom:2px solid #d6b45d;">🌙 أذكار المسلم 🌙</div>
@@ -421,44 +422,46 @@ document.getElementById("bigTap").onclick = ()=>{
  document.getElementById("ayahBox").innerHTML = "﴿ "+a.q+" ﴾<small>"+a.s+"</small>";
 })();
 
-/* ========== مواقيت الصلاة والعداد الآمن ========== */
+/* ========== مواقيت الصلاة (حساب محلي بدون إنترنت) ========== */
 let prayerTimes = null;
 let countdownInterval = null;
 
-async function loadPrayerTimes(){
- try{
-  const res = await fetch("https://api.aladhan.com/v1/timingsByCity?city=Zagazig&country=Egypt&method=5");
-  const data = await res.json();
-  const t = data.data.timings;
-  
-  prayerTimes = [
-   {name:"الفجر", time:t.Fajr},
-   {name:"الشروق", time:t.Sunrise},
-   {name:"الظهر", time:t.Dhuhr},
-   {name:"العصر", time:t.Asr},
-   {name:"المغرب", time:t.Maghrib},
-   {name:"العشاء", time:t.Isha}
-  ];
-  
-  const grid = document.getElementById("prayerGrid");
-  if(!grid) return;
-  grid.innerHTML = prayerTimes.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
-  
-  startCountdown();
-  
- }catch(e){
-  const grid = document.getElementById("prayerGrid");
-  if(grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;">تعذر تحميل المواقيت</div>';
-  const nextEl = document.getElementById("nextPrayer");
-  if(nextEl) nextEl.style.display = "none";
+function loadPrayerTimes(){
+ if(typeof adhan === "undefined"){
+  document.getElementById("prayerGrid").innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;font-size:13px;">تعذر تحميل مكتبة المواقيت</div>';
+  return;
  }
+ // إحداثيات الزقازيق
+ const coordinates = new adhan.Coordinates(30.5877, 31.5020);
+ const params = adhan.CalculationMethod.Egyptian();
+ params.madhab = adhan.Madhab.Shafi;
+ const date = new Date();
+ const prayerTimesObj = new adhan.PrayerTimes(coordinates, date, params);
+
+ const formatTime = (d) => {
+  let h = d.getHours();
+  const m = d.getMinutes();
+  const ampm = h >= 12 ? 'م' : 'ص';
+  h = h % 12 || 12;
+  return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+ };
+
+ prayerTimes = [
+  {name:"الفجر", time: formatTime(prayerTimesObj.fajr), obj: prayerTimesObj.fajr},
+  {name:"الشروق", time: formatTime(prayerTimesObj.sunrise), obj: prayerTimesObj.sunrise},
+  {name:"الظهر", time: formatTime(prayerTimesObj.dhuhr), obj: prayerTimesObj.dhuhr},
+  {name:"العصر", time: formatTime(prayerTimesObj.asr), obj: prayerTimesObj.asr},
+  {name:"المغرب", time: formatTime(prayerTimesObj.maghrib), obj: prayerTimesObj.maghrib},
+  {name:"العشاء", time: formatTime(prayerTimesObj.isha), obj: prayerTimesObj.isha}
+ ];
+
+ const grid = document.getElementById("prayerGrid");
+ grid.innerHTML = prayerTimes.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
+ 
+ startCountdown();
 }
 
 function startCountdown(){
- const nextEl = document.getElementById("nextPrayer");
- if(!nextEl || !prayerTimes) return;
- nextEl.style.display = "block";
- 
  if(countdownInterval) clearInterval(countdownInterval);
  updateCountdown();
  countdownInterval = setInterval(updateCountdown, 1000);
@@ -469,30 +472,30 @@ function updateCountdown(){
  if(!nextEl || !prayerTimes) return;
  
  const now = new Date();
- const nowSec = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
- 
- const times = prayerTimes.map(p=>{
-  const [h,m] = p.time.split(":").map(Number);
-  return {name:p.name, sec:(h*60+m)*60};
- });
- 
- let next = times.find(t=>t.sec > nowSec);
+ let next = prayerTimes.find(t => t.obj > now);
  let isTomorrow = false;
- 
+
  if(!next){
-  next = times[0];
+  const coords = new adhan.Coordinates(30.5877, 31.5020);
+  const params = adhan.CalculationMethod.Egyptian();
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const nextDayTimes = new adhan.PrayerTimes(coords, tomorrow, params);
+  next = {name: "فجر الغد", obj: nextDayTimes.fajr};
   isTomorrow = true;
  }
- 
- let diffSec = isTomorrow ? (24*3600) - nowSec + next.sec : next.sec - nowSec;
+
+ let diffSec = Math.floor((next.obj - now) / 1000);
+ if(diffSec < 0) diffSec = 0;
+
  const h = Math.floor(diffSec/3600);
  const m = Math.floor((diffSec%3600)/60);
  const s = diffSec%60;
- const label = isTomorrow ? "فجر الغد" : next.name;
- 
- nextEl.innerHTML = `باقي على <span>${label}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
+
+ nextEl.innerHTML = `باقي على <span>${next.name}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
 }
 
+// تشغيل المواقيت
 loadPrayerTimes();
 
 /* ========== إشعارات (اختياري) ========== */
@@ -521,13 +524,6 @@ window.addEventListener("load", ()=>{
   }, 500);
  }
 });
-</script>
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/azkar/sw.js");
-  });
-}
 </script>
 </body>
 </html>
