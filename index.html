@@ -82,6 +82,7 @@ footer{background:#103c2b;color:#fff;text-align:center;padding:22px;margin-top:3
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
 <link rel="apple-touch-icon" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
+ <link rel="manifest" href="/azkar/manifest.json">
 </head>
 <body>
 <div style="background:#103c2b;color:#f0d58b;text-align:center;padding:12px;font-size:22px;font-weight:bold;border-bottom:2px solid #d6b45d;">🌙 أذكار المسلم 🌙</div>
@@ -520,6 +521,13 @@ window.addEventListener("load", ()=>{
   }, 500);
  }
 });
+</script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/azkar/sw.js");
+  });
+}
 </script>
 </body>
 </html>
