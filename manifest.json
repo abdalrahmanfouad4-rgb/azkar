@@ -1,0 +1,21 @@
+{
+  "id": "/azkar/",
+  "name": "أذكار المسلم",
+  "short_name": "أذكار المسلم",
+  "description": "تطبيق أذكار المسلم لأذكار الصباح والمساء",
+  "start_url": "/azkar/",
+  "scope": "/azkar/",
+  "display": "standalone",
+  "background_color": "#164e35",
+  "theme_color": "#164e35",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/azkar/e10038fc-2933-475d-8b5a-8fc5500fbf27.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
