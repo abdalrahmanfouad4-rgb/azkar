@@ -8,17 +8,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f7f1;--ink:#244b36;--card:#fff;--muted:#6d776f;--border:#e2e8f0;
-  --primary:#164b35;--primary2:#246b4b;--accent:#2d6cdf;--accent2:#1e4fb8;
-  --badge-bg:#e4eee7;--badge-ink:#164b35;
-  --counter:#2d6cdf;--num-bg:#f0f4ff;--num-ink:#2d6cdf;
-  --header-grad:linear-gradient(135deg,#103c2b,#26734d);
-  --header-title:#f0d58b;--header-sub:#f0d58b;
-  --line:#e5e7eb;
+  --bg:#f4f7f9;--ink:#1e293b;--card:#ffffff;--muted:#64748b;--border:#e2e8f0;
+  --primary:#1e3a8a;--primary2:#2563eb;--accent:#2563eb;--accent2:#1d4ed8;
+  --badge-bg:#eff6ff;--badge-ink:#1e3a8a;
+  --counter:#2563eb;--num-bg:#eff6ff;--num-ink:#2563eb;
+  --header-grad:linear-gradient(135deg,#1e3a8a,#2563eb);
+  --header-title:#ffffff;--header-sub:#dbeafe;
+  --line:#e2e8f0;
 }
 body.dark{
   --bg:#0b1220;--ink:#e5edf7;--card:#111c31;--muted:#9fb0c8;--border:#1e2d48;
-  --primary:#1e3a8a;--primary2:#2563eb;--accent:#2d6cdf;--accent2:#3b82f6;
+  --primary:#1e3a8a;--primary2:#2563eb;--accent:#3b82f6;--accent2:#60a5fa;
   --badge-bg:#172554;--badge-ink:#bfdbfe;
   --counter:#60a5fa;--num-bg:#172554;--num-ink:#93c5fd;
   --header-grad:linear-gradient(135deg,#0b1220,#1e3a8a);
@@ -66,7 +66,7 @@ header p{margin:0;font-size:16px;color:var(--header-sub)}
 .actions button:active{transform:scale(.95)}
 .count-btn{background:var(--accent);color:#fff;width:100%;max-width:250px;padding:14px;font-size:17px;font-weight:bold}
 .count-btn:disabled{opacity:.65;cursor:default}
-.reset-btn{background:#eef2ff;color:#1e3a8a}
+.reset-btn{background:#eff6ff;color:#1e3a8a}
 body.dark .reset-btn{background:#172554;color:#bfdbfe}
 .copy-btn{background:#eff6ff;color:#1d4ed8}
 body.dark .copy-btn{background:#172554;color:#bfdbfe}
@@ -98,7 +98,7 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
 <div class="prayer-box">
 <div class="prayer-title">🕌 مواقيت الصلاة اليوم</div>
 <div class="prayer-grid" id="prayerGrid">جاري التحميل...</div>
-<small>الزقازيق، مصر</small>
+<small>الزقازيق، مصر (طريقة الهيئة المصرية)</small>
 <div class="next-prayer" id="nextPrayer"></div>
 </div>
 <div class="ayah-box" id="ayahBox">…</div>
@@ -381,7 +381,7 @@ document.getElementById("bigTap").onclick = ()=>{
  document.getElementById("ayahBox").innerHTML = "﴿ "+a.q+" ﴾<small>"+a.s+"</small>";
 })();
 
-/* ========== مواقيت الصلاة: حساب محلي بالكامل (بدون أي مكتبة أو إنترنت) ========== */
+/* ========== مواقيت الصلاة: طريقة الهيئة المصرية (بدون إنترنت) ========== */
 let nextPrayerInterval = null;
 
 function toRad(d){return d*Math.PI/180;}
@@ -395,7 +395,6 @@ function atan2(y,x){return toDeg(Math.atan2(y,x));}
 function fix(a){a=a-360*Math.floor(a/360);return a<0?a+360:a;}
 function fixHour(a){a=a-24*Math.floor(a/24);return a<0?a+24:a;}
 
-// حساب زوايا الشمس (Sun declination & equation of time)
 function julianDay(date){
  let y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
  if(m<=2){ y-=1; m+=12; }
@@ -415,9 +414,8 @@ function sunPosition(jd){
  return {decl, eqt: EqT};
 }
 
-// حساب مواقيت لمدينة الزقازيق (30.5877, 31.5020) - طريقة الهيئة المصرية
 function computePrayerTimes(date){
- const lat = 30.5877, lng = 31.5020, tz = 2; // توقيت مصر UTC+2
+ const lat = 30.5877, lng = 31.5020, tz = 2; // الزقازيق
  const jd = julianDay(date);
  const {decl, eqt} = sunPosition(jd);
  
@@ -432,24 +430,13 @@ function computePrayerTimes(date){
   return before ? dhuhr - T : dhuhr + T;
  };
  
- const fajr = angleTime(19.5, true);      // زاوية الفجر المصرية 19.5
- const sunrise = angleTime(0.833, true);  // الشروق
- const maghrib = angleTime(0.833, false); // المغرب
- const isha = angleTime(17.5, false);     // العشاء المصرية 17.5
+ const fajr = angleTime(19.5, true);
+ const sunrise = angleTime(0.833, true);
+ const maghrib = angleTime(0.833, false);
+ const isha = angleTime(17.5, false);
  
- // العصر: مذهب الشافعي (الظل = 1x)
- const asrAngle = -atan2(1 + tan(Math.abs(lat - decl)), 1) * 0; // حساب تقريبي
- // حساب العصر بدقة:
- const shadowFactor = 1; // الشافعي
- const A = -sin(Math.atan(1/(shadowFactor + tan(Math.abs(lat - decl)))));
- // نستخدم طريقة أدق:
- const asrAltitude = Math.atan(1/(1 + tan(Math.abs(lat - decl))));
- const asrAngleDeg = toDeg(asrAltitude);
- const asr = angleTime(-asrAngleDeg, false); // Wait, need proper formula
- 
- // حساب العصر الصحيح: عندما يكون ظل الشيء يساوي ظله + ظل الزوال
  const zuhrAlt = 90 - Math.abs(lat - decl);
- const asrAlt = toDeg(Math.atan(1/(1/tan(zuhrAlt) + 1))); // لشافعي
+ const asrAlt = toDeg(Math.atan(1/(1/tan(zuhrAlt) + 1)));
  const asrTime = angleTime(asrAlt, false);
  
  return {fajr, sunrise, dhuhr, asr: asrTime, maghrib, isha};
@@ -497,7 +484,6 @@ function updateCountdown(prayerList){
  let isTomorrow = false;
  
  if(!next){
-  // فجر الغد
   const tomorrow = new Date(now);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tTimes = computePrayerTimes(tomorrow);
@@ -506,7 +492,6 @@ function updateCountdown(prayerList){
  }
  
  let diffHours = next.hours - nowHours;
- if(isTomorrow) diffHours = (next.hours) - nowHours; // since next.hours > 24
  const diffSec = Math.floor(diffHours * 3600);
  const h = Math.floor(diffSec/3600);
  const m = Math.floor((diffSec%3600)/60);
