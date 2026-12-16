@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#164b35">
-<title>أذكار المسلم</title>
+<title>Azkar | أذكار</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--green:#164b35;--green2:#246b4b;--gold:#d6b45d;--bg:#f4f7f1;--ink:#244b36;--card:#fff;--muted:#6d776f;--border:#eee5cc}
@@ -13,12 +13,9 @@ body.dark{--bg:#0f1a14;--ink:#d7e3da;--card:#16241c;--muted:#9fb3a6;--border:#2a
 body{margin:0;font-family:'Tajawal',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s,color .3s;padding-bottom:90px}
 header{background:linear-gradient(135deg,#103c2b,#26734d);color:#fff;text-align:center;padding:34px 15px 30px;border-bottom:5px solid var(--gold);position:relative}
 header h1{margin:0 0 12px;color:#f0d58b;font-size:27px;font-family:'Amiri',serif}
-header h2{margin:0 0 10px;color:#f0d58b;font-size:22px}
 header p{margin:0;font-size:16px}
 #themeBtn{position:absolute;top:15px;left:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
 .container{max-width:900px;margin:25px auto;padding:0 15px}
-.ayah-box{background:var(--card);border-right:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin:0 0 20px;box-shadow:0 4px 15px #0000000d;text-align:center;font-family:'Amiri',serif;font-size:19px;line-height:1.9;color:var(--ink)}
-.ayah-box small{display:block;color:var(--muted);font-family:'Tajawal',sans-serif;font-size:13px;margin-top:6px}
 .prayer-box{background:var(--card);border-right:5px solid var(--green);border-radius:12px;padding:16px 18px;margin:0 0 20px;box-shadow:0 4px 15px #0000000d}
 .prayer-title{text-align:center;color:var(--green);font-weight:bold;margin-bottom:12px;font-size:17px}
 body.dark .prayer-title{color:#cfe3d6}
@@ -32,6 +29,8 @@ body.dark .prayer-item .time{color:#e0d3a8}
 .next-prayer{text-align:center;margin-top:14px;padding:10px;background:#103c2b;color:#f0d58b;border-radius:9px;font-size:16px;font-weight:bold}
 .next-prayer span{color:#fff;font-size:18px}
 body.dark .next-prayer{background:#1e3328}
+.ayah-box{background:var(--card);border-right:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin:0 0 20px;box-shadow:0 4px 15px #0000000d;text-align:center;font-family:'Amiri',serif;font-size:19px;line-height:1.9;color:var(--ink)}
+.ayah-box small{display:block;color:var(--muted);font-family:'Tajawal',sans-serif;font-size:13px;margin-top:6px}
 .tabs{display:flex;gap:8px;margin:0 0 20px;flex-wrap:wrap}
 .tabs button{flex:1 1 calc(50% - 8px);padding:13px 8px;border:0;border-radius:12px;background:#dce8dd;color:var(--green);font-size:15px;font-weight:bold;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .2s}
 body.dark .tabs button{background:#1e3328;color:#cfe3d6}
@@ -44,7 +43,8 @@ body.dark #sectionTitle{color:#cfe3d6}
 body.dark .progress-wrap{background:#1e3328}
 #progress{height:100%;width:0;background:var(--gold);transition:width .3s}
 .progress-label{text-align:center;font-size:14px;color:var(--muted);margin-bottom:20px}
-.card{background:var(--card);padding:22px;margin:16px 0;border-radius:15px;border-right:5px solid var(--gold);box-shadow:0 4px 15px #0000000d;transition:transform .2s,background .3s}
+/* تم إضافة الحد الأصفر على الشمال هنا */
+.card{background:var(--card);padding:22px;margin:16px 0;border-radius:15px;border-right:5px solid var(--gold);border-left:5px solid var(--gold);box-shadow:0 4px 15px #0000000d;transition:transform .2s,background .3s}
 .card.pulse{animation:pulse .3s}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.01)}100%{transform:scale(1)}}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#96752c;font-weight:bold}
@@ -78,7 +78,7 @@ footer{background:#103c2b;color:#fff;text-align:center;padding:22px;margin-top:3
 @keyframes pop{from{transform:translateX(-50%) scale(.5);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#103c2b;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;z-index:1000;pointer-events:none}
 .toast.show{opacity:1}
-@media(max-width:550px){header h1{font-size:22px}header h2{font-size:19px}.card{padding:17px}.card p{font-size:19px;line-height:2}.card-name{font-size:16px}.tabs button{font-size:14px;padding:11px 6px}.big-tap{width:68px;height:68px;font-size:28px}.prayer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){header h1{font-size:22px}.card{padding:17px}.card p{font-size:19px;line-height:2}.card-name{font-size:16px}.tabs button{font-size:14px;padding:11px 6px}.big-tap{width:68px;height:68px;font-size:28px}.prayer-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
 <link rel="apple-touch-icon" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
@@ -86,7 +86,7 @@ footer{background:#103c2b;color:#fff;text-align:center;padding:22px;margin-top:3
 <script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/dist/adhan.min.js"></script>
 </head>
 <body>
-<div style="background:#103c2b;color:#f0d58b;text-align:center;padding:12px;font-size:22px;font-weight:bold;border-bottom:2px solid #d6b45d;">🌙 أذكار المسلم 🌙</div>
+<div style="background:#103c2b;color:#f0d58b;text-align:center;padding:12px;font-size:22px;font-weight:bold;border-bottom:2px solid #d6b45d;">Azkar | أذكار</div>
 <header>
 <button id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
 <h1>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h1>
