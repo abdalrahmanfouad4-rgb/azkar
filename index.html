@@ -8,18 +8,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f7f9;--ink:#1e293b;--card:#ffffff;--muted:#64748b;--border:#e2e8f0;
+  --bg:#f4f7f9;--ink:#1e293b;--card:#ffffff;--muted:#64748b;--border:#cbd5e1;
   --primary:#1e3a8a;--primary2:#2563eb;--accent:#2563eb;--accent2:#1d4ed8;
-  --badge-bg:#e2e8f0;--badge-ink:#1e3a8a;
+  --badge-bg:#dbeafe;--badge-ink:#1e3a8a;--badge-border:#93c5fd;
   --counter:#2563eb;--num-bg:#eff6ff;--num-ink:#2563eb;
   --header-grad:linear-gradient(135deg,#1e3a8a,#2563eb);
   --header-title:#ffffff;--header-sub:#dbeafe;
-  --line:#e2e8f0;
+  --line:#cbd5e1;
 }
 body.dark{
   --bg:#0b1220;--ink:#e5edf7;--card:#111c31;--muted:#9fb0c8;--border:#1e2d48;
   --primary:#1e3a8a;--primary2:#2563eb;--accent:#3b82f6;--accent2:#60a5fa;
-  --badge-bg:#172554;--badge-ink:#bfdbfe;
+  --badge-bg:#172554;--badge-ink:#bfdbfe;--badge-border:#2563eb;
   --counter:#60a5fa;--num-bg:#172554;--num-ink:#93c5fd;
   --header-grad:linear-gradient(135deg,#0b1220,#1e3a8a);
   --header-title:#dbeafe;--header-sub:#bfdbfe;
@@ -43,9 +43,12 @@ header p{margin:0;font-size:16px;color:var(--header-sub)}
 .next-prayer span{color:#fde68a;font-size:18px}
 .ayah-box{background:var(--card);border-right:4px solid var(--accent);border-radius:12px;padding:16px 18px;margin:0 0 18px;box-shadow:0 4px 15px #00000012;text-align:center;font-family:'Amiri',serif;font-size:19px;line-height:1.9;color:var(--ink)}
 .ayah-box small{display:block;color:var(--muted);font-family:'Tajawal',sans-serif;font-size:13px;margin-top:6px}
+/* تحسين وضوح أزرار التابات */
 .tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
-.tabs button{flex:1 1 calc(50% - 8px);padding:13px 8px;border:0;border-radius:12px;background:var(--badge-bg);color:var(--badge-ink);font-size:15px;font-weight:bold;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .2s}
-.tabs button.active{background:var(--accent);color:#fff}
+.tabs button{flex:1 1 calc(50% - 8px);padding:13px 8px;border:2px solid var(--badge-border);border-radius:12px;background:var(--badge-bg);color:var(--badge-ink);font-size:15px;font-weight:bold;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .2s}
+.tabs button:hover{background:#bfdbfe}
+body.dark .tabs button:hover{background:#1e3a8a}
+.tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tabs button.full-width{flex:1 1 100%}
 #sectionTitle{text-align:center;color:var(--accent);margin:20px 0}
 .progress-wrap{background:var(--num-bg);border-radius:20px;height:10px;overflow:hidden;margin:0 0 8px}
@@ -66,12 +69,12 @@ header p{margin:0;font-size:16px;color:var(--header-sub)}
 .actions button:active{transform:scale(.95)}
 .count-btn{background:var(--accent);color:#fff;width:100%;max-width:250px;padding:14px;font-size:17px;font-weight:bold}
 .count-btn:disabled{opacity:.65;cursor:default}
-.reset-btn{background:#eff6ff;color:#1e3a8a}
-body.dark .reset-btn{background:#172554;color:#bfdbfe}
-.copy-btn{background:#eff6ff;color:#1d4ed8}
-body.dark .copy-btn{background:#172554;color:#bfdbfe}
-.share-btn{background:#eff6ff;color:#1d4ed8}
-body.dark .share-btn{background:#172554;color:#bfdbfe}
+.reset-btn{background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd!important}
+body.dark .reset-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!important}
+.copy-btn{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd!important}
+body.dark .copy-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!important}
+.share-btn{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd!important}
+body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!important}
 .counter{text-align:center;color:var(--counter);font-weight:bold;font-size:17px;margin:10px 0}
 .done{text-align:center;color:#16a34a;font-weight:bold;margin-top:8px;animation:fadeIn .4s}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
@@ -86,7 +89,6 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
 <link rel="apple-touch-icon" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
-<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/dist/adhan.min.js"></script>
 </head>
 <body>
 <div style="background:var(--primary);color:#fff;text-align:center;padding:12px;font-size:22px;font-weight:bold;">Azkar | أذكار</div>
@@ -436,9 +438,12 @@ function computePrayerTimes(date){
  const maghrib = angleTime(0.833, false);
  const isha = angleTime(17.5, false);
  
+ // تصحيح معادلة العصر (مذهب الشافعي: الظل = طول الشيء)
  const zuhrAlt = 90 - Math.abs(lat - decl);
- const asrAlt = toDeg(Math.atan(1/(1/tan(zuhrAlt) + 1)));
- const asrTime = angleTime(asrAlt, false);
+ const shadowFactor = 1;
+ const asrAltRad = Math.atan(1 / (shadowFactor + Math.tan(toRad(Math.abs(lat - decl)))));
+ const asrAltDeg = toDeg(asrAltRad);
+ const asrTime = angleTime(asrAltDeg, false);
  
  return {fajr, sunrise, dhuhr, asr: asrTime, maghrib, isha};
 }
