@@ -10,7 +10,7 @@
 :root{
   --bg:#f4f7f9;--ink:#1e293b;--card:#ffffff;--muted:#64748b;--border:#e2e8f0;
   --primary:#1e3a8a;--primary2:#2563eb;--accent:#2563eb;--accent2:#1d4ed8;
-  --badge-bg:#eff6ff;--badge-ink:#1e3a8a;
+  --badge-bg:#e2e8f0;--badge-ink:#1e3a8a;
   --counter:#2563eb;--num-bg:#eff6ff;--num-ink:#2563eb;
   --header-grad:linear-gradient(135deg,#1e3a8a,#2563eb);
   --header-title:#ffffff;--header-sub:#dbeafe;
@@ -86,6 +86,7 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
 <link rel="apple-touch-icon" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/dist/adhan.min.js"></script>
 </head>
 <body>
 <div style="background:var(--primary);color:#fff;text-align:center;padding:12px;font-size:22px;font-weight:bold;">Azkar | أذكار</div>
@@ -381,124 +382,71 @@ document.getElementById("bigTap").onclick = ()=>{
  document.getElementById("ayahBox").innerHTML = "﴿ "+a.q+" ﴾<small>"+a.s+"</small>";
 })();
 
-/* ========== مواقيت الصلاة: طريقة الهيئة المصرية (بدون إنترنت) ========== */
-let nextPrayerInterval = null;
-
-function toRad(d){return d*Math.PI/180;}
-function toDeg(r){return r*180/Math.PI;}
-function sin(d){return Math.sin(toRad(d));}
-function cos(d){return Math.cos(toRad(d));}
-function tan(d){return Math.tan(toRad(d));}
-function asin(x){return toDeg(Math.asin(x));}
-function acos(x){return toDeg(Math.acos(x));}
-function atan2(y,x){return toDeg(Math.atan2(y,x));}
-function fix(a){a=a-360*Math.floor(a/360);return a<0?a+360:a;}
-function fixHour(a){a=a-24*Math.floor(a/24);return a<0?a+24:a;}
-
-function julianDay(date){
- let y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
- if(m<=2){ y-=1; m+=12; }
- const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
- return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
-}
-
-function sunPosition(jd){
- const D = jd - 2451545.0;
- const g = fix(357.529 + 0.98560028*D);
- const q = fix(280.459 + 0.98564736*D);
- const L = fix(q + 1.915*sin(g) + 0.020*sin(2*g));
- const e = 23.439 - 0.00000036*D;
- const RA = fixHour(atan2(cos(e)*sin(L), cos(L))/15);
- const decl = asin(sin(e)*sin(L));
- const EqT = q/15 - fixHour(RA);
- return {decl, eqt: EqT};
-}
-
-function computePrayerTimes(date){
- const lat = 30.5877, lng = 31.5020, tz = 2; // الزقازيق
- const jd = julianDay(date);
- const {decl, eqt} = sunPosition(jd);
- 
- const dhuhr = fixHour(12 - eqt + (tz - lng/15));
- 
- const angleTime = (angle, before) => {
-  const numerator = -sin(angle) - sin(lat)*sin(decl);
-  const denominator = cos(lat)*cos(decl);
-  let ratio = numerator/denominator;
-  if(ratio > 1) ratio = 1; if(ratio < -1) ratio = -1;
-  const T = acos(ratio)/15;
-  return before ? dhuhr - T : dhuhr + T;
- };
- 
- const fajr = angleTime(19.5, true);
- const sunrise = angleTime(0.833, true);
- const maghrib = angleTime(0.833, false);
- const isha = angleTime(17.5, false);
- 
- const zuhrAlt = 90 - Math.abs(lat - decl);
- const asrAlt = toDeg(Math.atan(1/(1/tan(zuhrAlt) + 1)));
- const asrTime = angleTime(asrAlt, false);
- 
- return {fajr, sunrise, dhuhr, asr: asrTime, maghrib, isha};
-}
-
-function formatTime(hours){
- let h = Math.floor(hours);
- let m = Math.floor((hours - h)*60);
- const ampm = h >= 12 ? 'م' : 'ص';
- h = h % 12 || 12;
- return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
-}
+/* ========== مواقيت الصلاة (Adhan.js - الهيئة المصرية) ========== */
+let prayerTimes = null;
+let countdownInterval = null;
 
 function loadPrayerTimes(){
- const now = new Date();
- const times = computePrayerTimes(now);
- 
- const prayerList = [
-  {name:"الفجر", time:formatTime(times.fajr), hours:times.fajr},
-  {name:"الشروق", time:formatTime(times.sunrise), hours:times.sunrise},
-  {name:"الظهر", time:formatTime(times.dhuhr), hours:times.dhuhr},
-  {name:"العصر", time:formatTime(times.asr), hours:times.asr},
-  {name:"المغرب", time:formatTime(times.maghrib), hours:times.maghrib},
-  {name:"العشاء", time:formatTime(times.isha), hours:times.isha}
+ if(typeof adhan === "undefined"){
+  document.getElementById("prayerGrid").innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#c0392b;font-size:13px;">تعذر تحميل مكتبة المواقيت</div>';
+  return;
+ }
+ const coordinates = new adhan.Coordinates(30.5877, 31.5020);
+ const params = adhan.CalculationMethod.Egyptian();
+ params.madhab = adhan.Madhab.Shafi;
+ const date = new Date();
+ const prayerTimesObj = new adhan.PrayerTimes(coordinates, date, params);
+
+ const formatTime = (d) => {
+  let h = d.getHours();
+  const m = d.getMinutes();
+  const ampm = h >= 12 ? 'م' : 'ص';
+  h = h % 12 || 12;
+  return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+ };
+
+ prayerTimes = [
+  {name:"الفجر", time: formatTime(prayerTimesObj.fajr), obj: prayerTimesObj.fajr},
+  {name:"الشروق", time: formatTime(prayerTimesObj.sunrise), obj: prayerTimesObj.sunrise},
+  {name:"الظهر", time: formatTime(prayerTimesObj.dhuhr), obj: prayerTimesObj.dhuhr},
+  {name:"العصر", time: formatTime(prayerTimesObj.asr), obj: prayerTimesObj.asr},
+  {name:"المغرب", time: formatTime(prayerTimesObj.maghrib), obj: prayerTimesObj.maghrib},
+  {name:"العشاء", time: formatTime(prayerTimesObj.isha), obj: prayerTimesObj.isha}
  ];
- 
+
  const grid = document.getElementById("prayerGrid");
- grid.innerHTML = prayerList.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
- 
- startCountdown(prayerList);
+ grid.innerHTML = prayerTimes.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
+ startCountdown();
 }
 
-function startCountdown(prayerList){
- if(nextPrayerInterval) clearInterval(nextPrayerInterval);
- updateCountdown(prayerList);
- nextPrayerInterval = setInterval(()=>updateCountdown(prayerList), 1000);
+function startCountdown(){
+ if(countdownInterval) clearInterval(countdownInterval);
+ updateCountdown();
+ countdownInterval = setInterval(updateCountdown, 1000);
 }
 
-function updateCountdown(prayerList){
- const el = document.getElementById("nextPrayer"); if(!el || !prayerList) return;
+function updateCountdown(){
+ const nextEl = document.getElementById("nextPrayer");
+ if(!nextEl || !prayerTimes) return;
  const now = new Date();
- const nowHours = now.getHours() + now.getMinutes()/60 + now.getSeconds()/3600;
- 
- let next = prayerList.find(p => p.hours > nowHours);
+ let next = prayerTimes.find(t => t.obj > now);
  let isTomorrow = false;
- 
  if(!next){
-  const tomorrow = new Date(now);
+  const coords = new adhan.Coordinates(30.5877, 31.5020);
+  const params = adhan.CalculationMethod.Egyptian();
+  const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const tTimes = computePrayerTimes(tomorrow);
-  next = {name:"فجر الغد", hours:tTimes.fajr + 24};
+  const nextDayTimes = new adhan.PrayerTimes(coords, tomorrow, params);
+  next = {name: "فجر الغد", obj: nextDayTimes.fajr};
   isTomorrow = true;
  }
- 
- let diffHours = next.hours - nowHours;
- const diffSec = Math.floor(diffHours * 3600);
+ let diffSec = Math.floor((next.obj - now) / 1000);
+ if(diffSec < 0) diffSec = 0;
  const h = Math.floor(diffSec/3600);
  const m = Math.floor((diffSec%3600)/60);
  const s = diffSec%60;
  const label = isTomorrow ? "فجر الغد" : next.name;
- 
- el.innerHTML = `باقي على <span>${label}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
+ nextEl.innerHTML = `باقي على <span>${label}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
 }
 
 loadPrayerTimes();
@@ -518,6 +466,13 @@ window.addEventListener("load", ()=>{
   setTimeout(()=>{ const t = document.getElementById("toast"); if(t) showToast("بدأ يوم جديد، تم إعادة ضبط الأذكار"); }, 500);
  }
 });
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/azkar/sw.js");
+  });
+}
 </script>
 </body>
 </html>
