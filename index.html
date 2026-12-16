@@ -33,7 +33,10 @@ header p{margin:0;font-size:16px;color:var(--header-sub)}
 #themeBtn{position:absolute;top:15px;left:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
 .container{max-width:900px;margin:22px auto;padding:0 15px}
 .prayer-box{background:var(--card);border-right:4px solid var(--accent);border-radius:12px;padding:16px 18px;margin:0 0 18px;box-shadow:0 4px 15px #00000012}
-.prayer-title{text-align:center;color:var(--accent);font-weight:bold;margin-bottom:12px;font-size:17px}
+.prayer-title{text-align:center;color:var(--accent);font-weight:bold;margin-bottom:6px;font-size:17px}
+.prayer-date{text-align:center;color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 14px}
+.prayer-date .gregorian-date,.prayer-date .hijri-date{display:block}
+.prayer-date .hijri-date{font-size:13px;color:var(--accent)}
 .prayer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .prayer-item{background:var(--num-bg);border-radius:9px;padding:8px 4px}
 .prayer-item .name{font-size:13px;color:var(--muted);margin-bottom:4px}
@@ -100,8 +103,9 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
 <main class="container">
 <div class="prayer-box">
 <div class="prayer-title">🕌 مواقيت الصلاة اليوم</div>
+<div class="prayer-date" id="prayerDate"></div>
 <div class="prayer-grid" id="prayerGrid">جاري التحميل...</div>
-<small>الزقازيق، مصر (طريقة الهيئة المصرية)</small>
+<small>الزقازيق، الشرقية، مصر | مواقيت الهيئة المصرية العامة للمساحة عبر Mihrab Methods</small>
 <div class="next-prayer" id="nextPrayer"></div>
 </div>
 <div class="ayah-box" id="ayahBox">…</div>
@@ -384,126 +388,165 @@ document.getElementById("bigTap").onclick = ()=>{
  document.getElementById("ayahBox").innerHTML = "﴿ "+a.q+" ﴾<small>"+a.s+"</small>";
 })();
 
-/* ========== مواقيت الصلاة (حساب محلي دقيق - الهيئة المصرية) ========== */
+/* ========== مواقيت الصلاة - الزقازيق عبر Mihrab Methods ========== */
 let nextPrayerInterval = null;
+let currentPrayerDate = null;
+let currentPrayerList = [];
+let tomorrowFajr = null;
+const PRAYER_API = "https://mihrab-api.elghamri.se/v1/times";
+const ZAGAZIG_LAT = 30.5877;
+const ZAGAZIG_LNG = 31.5020;
 
-function toRad(d){return d*Math.PI/180;}
-function toDeg(r){return r*180/Math.PI;}
-function sin(d){return Math.sin(toRad(d));}
-function cos(d){return Math.cos(toRad(d));}
-function tan(d){return Math.tan(toRad(d));}
-function asin(x){return toDeg(Math.asin(x));}
-function acos(x){return toDeg(Math.acos(x));}
-function atan2(y,x){return toDeg(Math.atan2(y,x));}
-function fix(a){a=a-360*Math.floor(a/360);return a<0?a+360:a;}
-function fixHour(a){a=a-24*Math.floor(a/24);return a<0?a+24:a;}
-
-function julianDay(date){
- let y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
- if(m<=2){ y-=1; m+=12; }
- const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
- return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
-}
-
-function sunPosition(jd){
- const D = jd - 2451545.0;
- const g = fix(357.529 + 0.98560028*D);
- const q = fix(280.459 + 0.98564736*D);
- const L = fix(q + 1.915*sin(g) + 0.020*sin(2*g));
- const e = 23.439 - 0.00000036*D;
- const RA = fixHour(atan2(cos(e)*sin(L), cos(L))/15);
- const decl = asin(sin(e)*sin(L));
- const EqT = q/15 - fixHour(RA);
- return {decl, eqt: EqT};
-}
-
-function computePrayerTimes(date){
- const lat = 30.5877, lng = 31.5020, tz = 2;
- const jd = julianDay(date);
- const {decl, eqt} = sunPosition(jd);
- 
- const dhuhr = fixHour(12 - eqt + (tz - lng/15));
- 
- const angleTime = (angle, before) => {
-  const numerator = -sin(angle) - sin(lat)*sin(decl);
-  const denominator = cos(lat)*cos(decl);
-  let ratio = numerator/denominator;
-  if(ratio > 1) ratio = 1; if(ratio < -1) ratio = -1;
-  const T = acos(ratio)/15;
-  return before ? dhuhr - T : dhuhr + T;
- };
- 
- const fajr = angleTime(19.5, true);
- const sunrise = angleTime(0.833, true);
- const maghrib = angleTime(0.833, false);
- const isha = angleTime(17.5, false);
- 
- // تصحيح معادلة العصر (مذهب الشافعي: الظل = طول الشيء)
- const zuhrAlt = 90 - Math.abs(lat - decl);
- const shadowFactor = 1;
- const asrAltRad = Math.atan(1 / (shadowFactor + Math.tan(toRad(Math.abs(lat - decl)))));
- const asrAltDeg = toDeg(asrAltRad);
- const asrTime = angleTime(asrAltDeg, false);
- 
- return {fajr, sunrise, dhuhr, asr: asrTime, maghrib, isha};
-}
-
-function formatTime(hours){
- let h = Math.floor(hours);
- let m = Math.floor((hours - h)*60);
- const ampm = h >= 12 ? 'م' : 'ص';
- h = h % 12 || 12;
- return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
-}
-
-function loadPrayerTimes(){
+function updatePrayerDate(){
+ const el = document.getElementById("prayerDate");
+ if(!el) return;
  const now = new Date();
- const times = computePrayerTimes(now);
- 
- const prayerList = [
-  {name:"الفجر", time:formatTime(times.fajr), hours:times.fajr},
-  {name:"الشروق", time:formatTime(times.sunrise), hours:times.sunrise},
-  {name:"الظهر", time:formatTime(times.dhuhr), hours:times.dhuhr},
-  {name:"العصر", time:formatTime(times.asr), hours:times.asr},
-  {name:"المغرب", time:formatTime(times.maghrib), hours:times.maghrib},
-  {name:"العشاء", time:formatTime(times.isha), hours:times.isha}
- ];
- 
- const grid = document.getElementById("prayerGrid");
- grid.innerHTML = prayerList.map(p=>`<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`).join("");
- 
- startCountdown(prayerList);
+ const gregorian = new Intl.DateTimeFormat("ar-EG-u-ca-gregory", {
+  timeZone:"Africa/Cairo", weekday:"long", day:"numeric", month:"long", year:"numeric"
+ }).format(now);
+ const hijri = new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura", {
+  timeZone:"Africa/Cairo", day:"numeric", month:"long", year:"numeric"
+ }).format(now);
+ el.innerHTML = `<span class="gregorian-date">${gregorian} م</span><span class="hijri-date">${hijri} هـ</span>`;
 }
 
-function startCountdown(prayerList){
- if(nextPrayerInterval) clearInterval(nextPrayerInterval);
- updateCountdown(prayerList);
- nextPrayerInterval = setInterval(()=>updateCountdown(prayerList), 1000);
+function egyptDateString(date = new Date()){
+ const parts = new Intl.DateTimeFormat("en-CA", {
+  timeZone:"Africa/Cairo", year:"numeric", month:"2-digit", day:"2-digit"
+ }).formatToParts(date);
+ const get = type => parts.find(p => p.type === type).value;
+ return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-function updateCountdown(prayerList){
- const el = document.getElementById("nextPrayer"); if(!el || !prayerList) return;
- const now = new Date();
- const nowHours = now.getHours() + now.getMinutes()/60 + now.getSeconds()/3600;
- 
- let next = prayerList.find(p => p.hours > nowHours);
- let isTomorrow = false;
- 
- if(!next){
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const tTimes = computePrayerTimes(tomorrow);
-  next = {name:"فجر الغد", hours:tTimes.fajr + 24};
-  isTomorrow = true;
+function shiftDateString(dateString, days){
+ const d = new Date(`${dateString}T12:00:00Z`);
+ d.setUTCDate(d.getUTCDate() + days);
+ return d.toISOString().slice(0,10);
+}
+
+function displayPrayerTime(hhmm){
+ const [h, m] = hhmm.split(":").map(Number);
+ const period = h >= 12 ? "م" : "ص";
+ const hour12 = h % 12 || 12;
+ return `${hour12}:${String(m).padStart(2,"0")} ${period}`;
+}
+
+async function fetchPrayerDay(dateString){
+ const url = `${PRAYER_API}?authority=egypt&lat=${ZAGAZIG_LAT}&lng=${ZAGAZIG_LNG}&date=${dateString}`;
+ const response = await fetch(url, {cache:"no-store"});
+ if(!response.ok) throw new Error(`Prayer API HTTP ${response.status}`);
+ const data = await response.json();
+ if(data.date !== dateString || data.authority !== "egypt" || !data.times || !data.place){
+  throw new Error("Invalid prayer API response");
  }
- 
- let diffHours = next.hours - nowHours;
- const diffSec = Math.floor(diffHours * 3600);
- const h = Math.floor(diffSec/3600);
- const m = Math.floor((diffSec%3600)/60);
- const s = diffSec%60;
- const label = isTomorrow ? "فجر الغد" : next.name;
- 
+ const keys = ["fajr","sunrise","dhuhr","asr","maghrib","isha"];
+ for(const key of keys){
+  if(!data.times[key] || !data.times[key].printed || !data.times[key].instant){
+   throw new Error(`Missing prayer time: ${key}`);
+  }
+ }
+ return data;
+}
+
+function makePrayerList(data){
+ const names = [
+  ["fajr","الفجر"], ["sunrise","الشروق"], ["dhuhr","الظهر"],
+  ["asr","العصر"], ["maghrib","المغرب"], ["isha","العشاء"]
+ ];
+ return names.map(([key,name])=>({
+  name,
+  time:displayPrayerTime(data.times[key].printed),
+  instant:new Date(data.times[key].instant).getTime()
+ }));
+}
+
+function showPrayerError(message){
+ const grid = document.getElementById("prayerGrid");
+ if(grid) grid.textContent = message;
+ const next = document.getElementById("nextPrayer");
+ if(next) next.textContent = "عداد الصلاة القادمة غير متاح حاليًا";
+}
+
+async function loadPrayerTimes(){
+ updatePrayerDate();
+ const today = egyptDateString();
+ const grid = document.getElementById("prayerGrid");
+ if(grid) grid.textContent = "جاري تحميل مواقيت الزقازيق...";
+ try{
+  let todayData;
+  try{
+   todayData = await fetchPrayerDay(today);
+   localStorage.setItem("azkar_zagazig_prayers_" + today, JSON.stringify(todayData));
+  }catch(networkError){
+   const saved = localStorage.getItem("azkar_zagazig_prayers_" + today);
+   if(!saved) throw networkError;
+   todayData = JSON.parse(saved);
+   if(todayData.date !== today || todayData.authority !== "egypt") throw networkError;
+  }
+
+  if(egyptDateString() !== today){ loadPrayerTimes(); return; }
+  currentPrayerDate = today;
+  currentPrayerList = makePrayerList(todayData);
+  if(grid){
+   grid.innerHTML = currentPrayerList.map(p=>
+    `<div class="prayer-item"><div class="name">${p.name}</div><div class="time">${p.time}</div></div>`
+   ).join("");
+  }
+
+  tomorrowFajr = null;
+  const tomorrowDate = shiftDateString(today, 1);
+  try{
+   const tomorrowData = await fetchPrayerDay(tomorrowDate);
+   tomorrowFajr = new Date(tomorrowData.times.fajr.instant).getTime();
+   localStorage.setItem("azkar_zagazig_prayers_" + tomorrowDate, JSON.stringify(tomorrowData));
+  }catch(e){
+   const savedTomorrow = localStorage.getItem("azkar_zagazig_prayers_" + tomorrowDate);
+   if(savedTomorrow){
+    const data = JSON.parse(savedTomorrow);
+    if(data.date === tomorrowDate && data.authority === "egypt" && data.times?.fajr?.instant){
+     tomorrowFajr = new Date(data.times.fajr.instant).getTime();
+    }
+   }
+  }
+  startCountdown();
+ }catch(error){
+  console.error("تعذر تحميل مواقيت الصلاة:", error);
+  showPrayerError("تعذر تحميل المواقيت. تأكد من اتصال الإنترنت ثم حدّث الصفحة.");
+ }
+}
+
+function startCountdown(){
+ if(nextPrayerInterval) clearInterval(nextPrayerInterval);
+ updateCountdown();
+ nextPrayerInterval = setInterval(updateCountdown, 1000);
+}
+
+function updateCountdown(){
+ if(!currentPrayerDate) return;
+ if(egyptDateString() !== currentPrayerDate){
+  if(nextPrayerInterval) clearInterval(nextPrayerInterval);
+  loadPrayerTimes();
+  return;
+ }
+ const el = document.getElementById("nextPrayer");
+ if(!el) return;
+ const now = Date.now();
+ const next = currentPrayerList.find(p => p.instant > now);
+ let target, label;
+ if(next){
+  target = next.instant;
+  label = next.name;
+ }else if(tomorrowFajr && tomorrowFajr > now){
+  target = tomorrowFajr;
+  label = "فجر الغد";
+ }else{
+  el.textContent = "جاري تحميل موعد فجر الغد...";
+  return;
+ }
+ const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+ const h = Math.floor(diffSec / 3600);
+ const m = Math.floor((diffSec % 3600) / 60);
+ const s = diffSec % 60;
  el.innerHTML = `باقي على <span>${label}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
 }
 
