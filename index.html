@@ -31,11 +31,12 @@ header{background:var(--header-grad);color:#fff;text-align:center;padding:30px 1
 header h1{margin:0 0 10px;color:var(--header-title);font-size:26px;font-family:'Amiri',serif}
 header p{margin:0;font-size:16px;color:var(--header-sub)}
 #themeBtn{position:absolute;top:15px;left:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
-.brand-bar{background:var(--primary);color:#fff;padding:12px 22px;font-size:22px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;direction:rtl}.container{max-width:900px;margin:22px auto;padding:0 15px}
+.brand-bar{background:var(--primary);color:#fff;padding:12px 22px;font-size:22px;font-weight:bold;display:flex;justify-content:center;align-items:center;gap:22px;direction:rtl}.container{max-width:900px;margin:22px auto;padding:0 15px}
 .prayer-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px;box-shadow:0 4px 15px #00000012}
 .prayer-title{text-align:center;color:var(--accent);font-weight:bold;margin-bottom:6px;font-size:17px}
 .prayer-date{text-align:center;font-size:14px;line-height:1.9;margin:0 0 14px}
-.prayer-date .date-row{display:grid;grid-template-columns:1.2fr .65fr 1.4fr .7fr;align-items:center;gap:4px}
+.prayer-date .date-weekday{font-weight:bold;color:var(--accent);margin-bottom:2px}
+.prayer-date .date-row{display:grid;grid-template-columns:repeat(3,max-content);justify-content:center;align-items:center;column-gap:8px}
 .prayer-date .gregorian-date,.prayer-date .hijri-date{display:grid;color:var(--accent);font-weight:bold}
 .prayer-date .hijri-date{font-size:13px;margin-top:3px}
 .prayer-date .date-cell{white-space:nowrap}
@@ -100,7 +101,7 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
 <header>
 <button id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
 <h1>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h1>
-<p>✦ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ✦</p>
+<p>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>
 </header>
 <main class="container">
 <div class="prayer-box">
@@ -112,15 +113,16 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
 <button class="notify-btn" id="notifyBtn" onclick="enablePrayerNotifications()">🔔 تفعيل تنبيهات الصلاة</button>
 </div>
 <div class="ayah-box" id="ayahBox">…</div>
-<div class="tools-box"><h3>📿 المسبحة الإلكترونية</h3><div class="tool-number" id="tasbeehNumber">0</div><div class="tools-row"><button class="tool-btn" onclick="increaseTasbeeh()">سبّح</button><button class="tool-btn" onclick="resetTasbeeh()">إعادة ضبط</button></div></div>
 <div class="tabs">
 <button id="morningBtn" class="active" onclick="showAzkar('morning')">☀️ صباح</button>
 <button id="eveningBtn" onclick="showAzkar('evening')">🌙 مساء</button>
 <button id="sleepBtn" onclick="showAzkar('sleep')">😴 نوم</button>
 <button id="wakeBtn" onclick="showAzkar('wake')">🌅 استيقاظ</button>
 <button id="miscBtn" class="full-width" onclick="showAzkar('misc')">✨ متنوعة</button>
+<button id="tasbeehBtn" class="full-width" onclick="showTasbeeh()">📿 المسبحة</button>
 <button id="favoritesBtn" class="full-width" onclick="showAzkar('favorites')">⭐ المفضلة</button>
 </div>
+<div class="tools-box" id="tasbeehPanel" style="display:none"><h3>📿 المسبحة الإلكترونية</h3><div class="tool-number" id="tasbeehNumber">0</div><div class="tools-row"><button class="tool-btn" onclick="increaseTasbeeh()">سبّح</button><button class="tool-btn" onclick="resetTasbeeh()">إعادة ضبط</button></div></div>
 <h2 id="sectionTitle">أذكار الصباح</h2>
 <div class="progress-wrap"><div id="progress"></div></div>
 <div class="progress-label" id="progressLabel">أنجزت 0 من 0</div>
@@ -298,9 +300,25 @@ function showToast(msg){
  toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
 }
 function vibrate(ms){try{if(navigator.vibrate) navigator.vibrate(ms);}catch(e){}}
-function speakZekr(text){if(!("speechSynthesis" in window)){showToast("المتصفح لا يدعم القراءة الصوتية");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ar-SA";u.rate=.85;speechSynthesis.speak(u);}
+
+function showTasbeeh(){
+ document.getElementById("azkar").style.display="none";
+ document.getElementById("sectionTitle").style.display="none";
+ document.querySelector(".progress-wrap").style.display="none";
+ document.getElementById("progressLabel").style.display="none";
+ document.getElementById("tasbeehPanel").style.display="block";
+ ["morning","evening","sleep","wake","misc","favorites"].forEach(t=>{const b=document.getElementById(t+"Btn");if(b)b.classList.remove("active");});
+ document.getElementById("tasbeehBtn").classList.add("active");
+ document.getElementById("bigTap").classList.remove("show");
+}
 
 function showAzkar(type){
+ const tasbeehPanel = document.getElementById("tasbeehPanel");
+ if(tasbeehPanel) tasbeehPanel.style.display = "none";
+ ["sectionTitle","progress"].forEach(id=>{const el=document.getElementById(id);if(el){const wrap=id==="progress"?el.parentElement:el;wrap.style.display="";}});
+ const progressLabel=document.getElementById("progressLabel"); if(progressLabel) progressLabel.style.display="";
+ const azkarArea=document.getElementById("azkar"); if(azkarArea) azkarArea.style.display="";
+ const tasbeehBtn=document.getElementById("tasbeehBtn"); if(tasbeehBtn) tasbeehBtn.classList.remove("active");
  currentType = type;
  const list = type === "favorites" ? favoriteItems.map(x=>({...lists[x.type][x.index], _sourceType:x.type, _sourceIndex:x.index})) : lists[type];
  document.getElementById("azkar").innerHTML = "";
@@ -336,8 +354,6 @@ function showAzkar(type){
   const shareBtn = document.createElement("button"); shareBtn.className = "share-btn"; shareBtn.textContent = "مشاركة";
   const tools = document.createElement("div"); tools.className="card-tools";
   const favBtn=document.createElement("button");favBtn.className="favorite-btn"+(isFavorite(sourceType,sourceIndex)?" saved":"");favBtn.textContent=isFavorite(sourceType,sourceIndex)?"⭐ محفوظ":"☆ للمفضلة";favBtn.onclick=()=>toggleFavorite(sourceType,sourceIndex,favBtn);
-  const audioBtn=document.createElement("button");audioBtn.className="audio-btn";audioBtn.textContent="🔊 استمع";audioBtn.onclick=()=>speakZekr(zekr.text);
-  const stopBtn=document.createElement("button");stopBtn.className="audio-btn";stopBtn.textContent="⏹ إيقاف الصوت";stopBtn.onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel();};
   function update(){
    counter.textContent = "تم التكرار: "+counters[key]+" / "+zekr.count;
    countBtn.textContent = counters[key]>=zekr.count ? "اكتمل الذكر ✓" : "اضغط للتسبيح";
@@ -365,7 +381,7 @@ function showAzkar(type){
    else { window.open("https://wa.me/?text="+encodeURIComponent(text), "_blank"); }
   };
   actionsRow.append(resetBtn, copyBtn, shareBtn);
-  tools.append(favBtn,audioBtn,stopBtn);
+  tools.append(favBtn);
   actions.append(countBtn, actionsRow);
   card.append(p, counter, actions, tools);
   document.getElementById("azkar").appendChild(card);
@@ -435,11 +451,11 @@ function updatePrayerDate(){
  const hijriParts = new Intl.DateTimeFormat("ar-EG-u-ca-islamic-umalqura", options).formatToParts(now);
  const get = (parts, type) => parts.find(part => part.type === type)?.value || "";
  const makeRow = (parts, suffix = "") =>
-  `<span class="date-cell">${get(parts,"weekday")}</span>` +
   `<span class="date-cell">${get(parts,"day")}</span>` +
   `<span class="date-cell">${get(parts,"month")}</span>` +
   `<span class="date-cell">${get(parts,"year")}${suffix}</span>`;
- el.innerHTML = `<div class="date-row gregorian-date">${makeRow(gregorianParts," م")}</div>` +
+ el.innerHTML = `<div class="date-weekday">${get(gregorianParts,"weekday")}</div>` +
+                `<div class="date-row gregorian-date">${makeRow(gregorianParts," م")}</div>` +
                 `<div class="date-row hijri-date">${makeRow(hijriParts," هـ")}</div>`;
 }
 
