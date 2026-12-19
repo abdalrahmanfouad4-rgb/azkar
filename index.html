@@ -28,7 +28,8 @@ body.dark{
 *{box-sizing:border-box}
 body{margin:0;font-family:'Tajawal',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s,color .3s;padding-bottom:30px}
 header{background:var(--header-grad);color:#fff;text-align:center;padding:30px 15px 26px;border-bottom:3px solid var(--accent);position:relative}
-header h1{margin:0;color:var(--header-title);font-size:26px;font-family:'Amiri',serif}
+header h1{margin:0 0 10px;color:var(--header-title);font-size:26px;font-family:'Amiri',serif}
+header p{margin:0;font-size:16px;color:var(--header-sub);font-family:'Amiri',serif;direction:rtl;unicode-bidi:isolate}
 #themeBtn{position:absolute;top:15px;left:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer}
 .brand-bar{background:var(--primary);color:#fff;padding:12px 22px;font-size:22px;font-weight:bold;display:flex;justify-content:center;align-items:center;gap:18px;direction:rtl}
 .brand-bar .brand-sep{opacity:.75;font-weight:normal}
@@ -87,8 +88,8 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
 .favorite-btn.saved{background:var(--accent);color:#fff}
 .favorites-empty{text-align:center;color:var(--muted);padding:24px}
 
-/* ===== المسبحة = كارت ذكر مستقل ===== */
-.tools-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 18px;text-align:center;box-shadow:0 4px 14px #00000010}
+/* ===== المسبحة: كارت واحد فقط ===== */
+.tasbeeh-title{text-align:center;color:var(--accent);font-weight:bold;font-size:18px;margin:6px 0 12px}
 .tasbeeh-card{background:var(--card);padding:20px;border-radius:14px;border:1px solid var(--line);box-shadow:0 4px 14px #00000010;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .tasbeeh-card .num{font-size:52px;font-weight:bold;line-height:1;margin-bottom:8px;color:var(--counter);text-align:center}
 .tasbeeh-card .tap-hint{font-size:14px;font-weight:bold;color:var(--muted);text-align:center;margin-top:0}
@@ -96,17 +97,27 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
 .tasbeeh-reset{padding:10px 16px;border-radius:9px;cursor:pointer;font-size:15px;font-family:'Tajawal',sans-serif;font-weight:bold;background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd!important}
 body.dark .tasbeeh-reset{background:#172554;color:#bfdbfe;border-color:#2563eb!important}
 
+/* ===== ورد القرآن ===== */
+.wird-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 4px 14px #00000010;margin:0 0 18px}
+.wird-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.wird-title{color:var(--accent);font-weight:bold;font-size:17px}
+.wird-progress{color:var(--muted);font-size:13px;font-weight:bold}
+.wird-text{font-family:'Amiri',serif;font-size:21px;line-height:2.2;text-align:justify;color:var(--ink);white-space:pre-wrap}
+.wird-text .ayah-num{display:inline-block;background:var(--num-bg);color:var(--num-ink);border-radius:14px;padding:1px 9px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:bold;margin:0 4px}
+.wird-loading{text-align:center;color:var(--muted);padding:24px}
+
 footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margin-top:30px}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;z-index:1000;pointer-events:none}
 .toast.show{opacity:1}
 @media(max-width:550px){
   .brand-bar{font-size:19px;padding:10px 16px;gap:14px}
   header h1{font-size:22px}
-  .card{padding:16px}
+  .card,.tasbeeh-card,.wird-box{padding:16px}
   .card p{font-size:19px;line-height:2}
   .card-name{font-size:15px}
   .tabs button{font-size:14px;padding:11px 6px}
   .prayer-grid{grid-template-columns:repeat(2,1fr)}
+  .wird-text{font-size:18px;line-height:2.05}
 }
 </style>
 <link rel="icon" type="image/png" href="e10038fc-2933-475d-8b5a-8fc5500fbf27.png">
@@ -122,13 +133,10 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
 <header>
 <button id="themeBtn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
 <h1>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h1>
+<p>&#1757; أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ &#1758;</p>
 </header>
 
 <main class="container">
-<div class="ayah-box" id="headerAyahBox">
-  <span class="ayah-text">&#1757; أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ &#1758;</span>
-</div>
-
 <div class="prayer-box">
 <div class="prayer-title">🕌 مواقيت الصلاة اليوم</div>
 <div class="prayer-date" id="prayerDate"></div>
@@ -147,17 +155,30 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
 <button id="miscBtn" onclick="showAzkar('misc')">✨ متنوعة</button>
 <button id="favoritesBtn" onclick="showAzkar('favorites')">⭐ المفضلة</button>
 <button id="tasbeehBtn" onclick="showTasbeeh()">📿 المسبحة</button>
+<button id="wirdBtn" onclick="showWird()">📖 ورد القرآن</button>
 </div>
 
-<div class="tools-box" id="tasbeehPanel" style="display:none">
-<h3>📿 المسبحة الإلكترونية</h3>
-<div class="tasbeeh-card" id="tasbeehFrame" onclick="increaseTasbeeh()">
-  <div class="num" id="tasbeehNumber">0</div>
-  <div class="tap-hint">اضغط للتسبيح</div>
+<!-- ===== المسبحة ===== -->
+<div id="tasbeehPanel" style="display:none">
+  <div class="tasbeeh-title">📿 المسبحة الإلكترونية</div>
+  <div class="tasbeeh-card" id="tasbeehFrame" onclick="increaseTasbeeh()">
+    <div class="num" id="tasbeehNumber">0</div>
+    <div class="tap-hint">اضغط للتسبيح</div>
+  </div>
+  <div class="tasbeeh-reset-wrap">
+    <button class="tasbeeh-reset" onclick="resetTasbeeh()">إعادة ضبط</button>
+  </div>
 </div>
-<div class="tasbeeh-reset-wrap">
-  <button class="tasbeeh-reset" onclick="resetTasbeeh()">إعادة ضبط</button>
-</div>
+
+<!-- ===== ورد القرآن ===== -->
+<div id="wirdPanel" style="display:none">
+  <div class="wird-box">
+    <div class="wird-head">
+      <div class="wird-title">📖 ورد القرآن اليومي</div>
+      <div class="wird-progress" id="wirdProgress"></div>
+    </div>
+    <div class="wird-text" id="wirdText"></div>
+  </div>
 </div>
 
 <h2 id="sectionTitle">أذكار الصباح</h2>
@@ -353,24 +374,37 @@ function showToast(msg){
 }
 function vibrate(ms){try{if(navigator.vibrate) navigator.vibrate(ms);}catch(e){}}
 
-function showTasbeeh(){
+function hideAllPanels(){
  document.getElementById("azkar").style.display="none";
  document.getElementById("sectionTitle").style.display="none";
  document.querySelector(".progress-wrap").style.display="none";
  document.getElementById("progressLabel").style.display="none";
+ const tp=document.getElementById("tasbeehPanel"); if(tp) tp.style.display="none";
+ const wp=document.getElementById("wirdPanel"); if(wp) wp.style.display="none";
+ ["morning","evening","sleep","wake","misc","favorites","tasbeeh","wird"].forEach(t=>{
+  const b=document.getElementById(t+"Btn"); if(b) b.classList.remove("active");
+ });
+}
+
+function showTasbeeh(){
+ hideAllPanels();
  document.getElementById("tasbeehPanel").style.display="block";
- ["morning","evening","sleep","wake","misc","favorites"].forEach(t=>{const b=document.getElementById(t+"Btn");if(b)b.classList.remove("active");});
  document.getElementById("tasbeehBtn").classList.add("active");
  updateTasbeehNumber();
 }
 
+function showWird(){
+ hideAllPanels();
+ document.getElementById("wirdPanel").style.display="block";
+ document.getElementById("wirdBtn").classList.add("active");
+ loadWird();
+}
+
 function showAzkar(type){
- const tasbeehPanel = document.getElementById("tasbeehPanel");
- if(tasbeehPanel) tasbeehPanel.style.display = "none";
+ hideAllPanels();
  ["sectionTitle","progress"].forEach(id=>{const el=document.getElementById(id);if(el){const wrap=id==="progress"?el.parentElement:el;wrap.style.display="";}});
  const progressLabel=document.getElementById("progressLabel"); if(progressLabel) progressLabel.style.display="";
  const azkarArea=document.getElementById("azkar"); if(azkarArea) azkarArea.style.display="";
- const tasbeehBtn=document.getElementById("tasbeehBtn"); if(tasbeehBtn) tasbeehBtn.classList.remove("active");
  currentType = type;
  const list = type === "favorites" ? favoriteItems.map(x=>({...lists[x.type][x.index], _sourceType:x.type, _sourceIndex:x.index})) : lists[type];
  document.getElementById("azkar").innerHTML = "";
@@ -459,13 +493,21 @@ function showAzkar(type){
 }
 
 function updateProgress(){
- const list = currentType === "favorites" ? favoriteItems.map(x=>lists[x.type][x.index]) : lists[currentType];
+ if(currentType === "favorites"){
+  const list = favoriteItems.map(x=>lists[x.type][x.index]);
+  if(!list.length) { document.getElementById("progress").style.width="0%"; document.getElementById("progressLabel").textContent="اكتمل 0 من 0 ذكرًا"; return; }
+  const completed = list.filter((z,i)=>{
+   const x=favoriteItems[i];
+   return counters[x.type+"-"+x.index] >= z.count;
+  }).length;
+  document.getElementById("progress").style.width = (completed/list.length*100)+"%";
+  document.getElementById("progressLabel").textContent = "اكتمل "+completed+" من "+list.length+" ذكرًا";
+  return;
+ }
+ const list = lists[currentType];
  if(!list) return;
- const completed = list.filter((z,i)=>{
-  const x = currentType==="favorites" ? favoriteItems[i] : {type:currentType, index:i};
-  return counters[x.type+"-"+x.index] >= z.count;
- }).length;
- document.getElementById("progress").style.width = (list.length ? completed/list.length*100 : 0)+"%";
+ const completed = list.filter((z,i)=>counters[currentType+"-"+i] >= z.count).length;
+ document.getElementById("progress").style.width = (completed/list.length*100)+"%";
  document.getElementById("progressLabel").textContent = "اكتمل "+completed+" من "+list.length+" ذكرًا";
 }
 
@@ -648,6 +690,74 @@ function updateCountdown(){
  const m = Math.floor((diffSec % 3600) / 60);
  const s = diffSec % 60;
  el.innerHTML = `باقي على <span>${label}</span> : ${h} س ${String(m).padStart(2,"0")} د ${String(s).padStart(2,"0")} ث`;
+}
+
+/* ========== ورد القرآن اليومي ========== */
+// قائمة الأرباع الـ 240: كل ربع له بداية (سورة:آية) ونهاية (سورة:آية) - مبسطة على بدايات الأجزاء/الأرباع الأساسية
+// سنستخدم خدمة جلب الأرباع من AlQuran API عبر رقم الجزء/الربع
+const WIRD_KEY = "azkar_wird_v1";
+const WIRD_API = "https://api.alquran.cloud/v1"; // API القرآن
+// أرقام الأرباع في API alquran.cloud للقرآن كله 240 ربع، سنستخدم endpoint /rub/{rub}
+async function loadWird(){
+ const wirdText = document.getElementById("wirdText");
+ const wirdProgress = document.getElementById("wirdProgress");
+ if(!wirdText) return;
+ wirdText.innerHTML = '<div class="wird-loading">جاري تحميل ورد اليوم...</div>';
+ if(wirdProgress) wirdProgress.textContent = "";
+
+ // احسب رقم الربع اليومي بناءً على اليوم في السنة (0-239)
+ const now = new Date();
+ const startOfYear = new Date(now.getFullYear(), 0, 1);
+ const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
+ let rubIndex = dayOfYear % 240; // 0..239
+ if(rubIndex === 0) rubIndex = 240; // 1..240
+ const cacheKey = WIRD_KEY + "_" + rubIndex;
+
+ let rubData = null;
+ try{
+  const cached = localStorage.getItem(cacheKey);
+  if(cached) rubData = JSON.parse(cached);
+ }catch(e){}
+
+ if(!rubData){
+  try{
+   const res = await fetch(`${WIRD_API}/rub/${rubIndex}/quran-uthmani`);
+   const json = await res.json();
+   if(json && json.code === 200 && json.data && json.data.ayahs){
+    rubData = {
+     number: rubIndex,
+     surahs: json.data.surahs,
+     ayahs: json.data.ayahs.map(a => ({
+      numberInSurah: a.numberInSurah,
+      text: a.text,
+      surahName: a.surah?.name || ""
+     }))
+    };
+    localStorage.setItem(cacheKey, JSON.stringify(rubData));
+   }
+  }catch(e){}
+ }
+
+ if(!rubData){
+  wirdText.innerHTML = '<div class="wird-loading">تعذر تحميل الورد. تأكد من الاتصال بالإنترنت.</div>';
+  return;
+ }
+
+ // عرض النص متصل بالتشكيل مع أرقام الآيات
+ const parts = [];
+ let lastSurah = null;
+ rubData.ayahs.forEach(a => {
+  if(a.surahName && a.surahName !== lastSurah && a.numberInSurah === 1){
+   parts.push(`\n\n﴿ سورة ${a.surahName} ﴾\n\n`);
+   lastSurah = a.surahName;
+  }
+  parts.push(`${a.text} <span class="ayah-num">${a.numberInSurah}</span> `);
+ });
+ wirdText.innerHTML = parts.join("");
+ if(wirdProgress) wirdProgress.textContent = `ربع ${rubIndex} من 240`;
+
+ // تسجيل قراءة الربع في localStorage
+ localStorage.setItem(WIRD_KEY + "_last", JSON.stringify({date: egyptDateString(), rub: rubIndex}));
 }
 
 loadPrayerTimes();
