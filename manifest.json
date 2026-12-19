@@ -1,16 +1,23 @@
 {
-  "name": "Azkar | أذكار",
-  "short_name": "Azkar",
-  "description": "تطبيق أذكار المسلم",
-  "start_url": "/azkar/",
+  "name": "أذكار | Azkar",
+  "short_name": "أذكار",
+  "description": "تطبيق أذكار إسلامية يومية مع مواقيت الصلاة والمسبحة الإلكترونية",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#164b35",
-  "theme_color": "#164b35",
+  "background_color": "#0b1220",
+  "theme_color": "#1e3a8a",
   "icons": [
     {
       "src": "e10038fc-2933-475d-8b5a-8fc5500fbf27.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "e10038fc-2933-475d-8b5a-8fc5500fbf27.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
