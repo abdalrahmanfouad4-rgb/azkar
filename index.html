@@ -34,8 +34,8 @@ header h1{margin:0;color:var(--header-title);font-size:26px;font-family:'Amiri',
 .brand-bar .brand-sep{opacity:.75;font-weight:normal}
 .container{max-width:900px;margin:22px auto;padding:0 15px}
 
-/* الآية اللي تحت الهيدر: نص عادي بدون كارت، بنفس حجم الآية اليومية */
-.top-ayah{text-align:center;font-family:'Amiri',serif;font-size:20px;line-height:1.9;color:var(--accent);margin:0 0 18px;direction:ltr;unicode-bidi:isolate}
+/* الآية تحت الهيدر: نص عادي بدون كارت، بلون النص العادي وبنفس حجم الآية اليومية */
+.top-ayah{text-align:center;font-family:'Amiri',serif;font-size:20px;line-height:1.9;color:var(--ink);margin:0 0 18px;direction:ltr;unicode-bidi:isolate}
 
 .prayer-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 18px;box-shadow:0 4px 15px #00000012}
 .prayer-title{text-align:center;color:var(--accent);font-weight:bold;margin-bottom:6px;font-size:17px}
@@ -93,7 +93,7 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
 .favorite-btn.saved{background:var(--accent);color:#fff}
 .favorites-empty{text-align:center;color:var(--muted);padding:24px}
 
-/* ===== المسبحة: كارت كبير ===== */
+/* ===== المسبحة: كارت كبير بعرض الأزرار ===== */
 .tasbeeh-title{text-align:center;color:var(--accent);font-weight:bold;font-size:19px;margin:6px 0 14px}
 .tasbeeh-card{
   background:var(--card);
@@ -103,18 +103,18 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
   cursor:pointer;
   user-select:none;
   -webkit-tap-highlight-color:transparent;
-  min-height:260px;
+  min-height:300px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:24px 18px 18px;
-  gap:14px;
-  max-width:520px;
+  padding:24px 18px 26px;
+  gap:18px;
+  width:100%;
   margin:0 auto;
 }
 .tasbeeh-card .num{
-  font-size:84px;
+  font-size:92px;
   font-weight:bold;
   line-height:1;
   color:var(--counter);
@@ -125,7 +125,7 @@ body.dark .share-btn{background:#172554;color:#bfdbfe;border-color:#2563eb!impor
   font-weight:bold;
   color:var(--muted);
   text-align:center;
-  margin-top:6px;
+  margin-top:0;
 }
 .tasbeeh-reset-wrap{display:flex;justify-content:center;margin-top:14px}
 .tasbeeh-reset{padding:11px 18px;border-radius:9px;cursor:pointer;font-size:15px;font-family:'Tajawal',sans-serif;font-weight:bold;background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd!important}
@@ -138,6 +138,7 @@ body.dark .tasbeeh-reset{background:#172554;color:#bfdbfe;border-color:#2563eb!i
 .wird-progress{color:var(--muted);font-size:13px;font-weight:bold}
 .wird-text{font-family:'Amiri',serif;font-size:21px;line-height:2.2;text-align:justify;color:var(--ink);white-space:pre-wrap}
 .wird-text .ayah-num{display:inline-block;background:var(--num-bg);color:var(--num-ink);border-radius:14px;padding:1px 9px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:bold;margin:0 4px}
+.wird-text .basmala{display:block;text-align:center;margin:10px 0;font-family:'Amiri',serif;font-size:21px;font-weight:700}
 .wird-loading{text-align:center;color:var(--muted);padding:24px}
 
 footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margin-top:30px}
@@ -153,8 +154,8 @@ footer{background:var(--primary);color:#fff;text-align:center;padding:20px;margi
   .prayer-grid{grid-template-columns:repeat(2,1fr)}
   .wird-text{font-size:18px;line-height:2.05}
   .top-ayah{font-size:18px}
-  .tasbeeh-card{min-height:230px;padding:20px 14px 16px}
-  .tasbeeh-card .num{font-size:68px}
+  .tasbeeh-card{min-height:240px;padding:20px 14px 22px}
+  .tasbeeh-card .num{font-size:74px}
   .tasbeeh-card .tap-hint{font-size:15px}
 }
 </style>
@@ -733,8 +734,20 @@ function updateCountdown(){
 }
 
 /* ========== ورد القرآن اليومي ========== */
-const WIRD_KEY = "azkar_wird_v1";
+const WIRD_KEY = "azkar_wird_v2";
 const WIRD_API = "https://api.alquran.cloud/v1";
+
+function getWirdRubIndex(){
+ // نبدأ من أول ربع في البقرة (ربع 1) ونمشي بالترتيب على 240 ربع
+ // نستخدم اليوم في السنة (1..365) ونحول إلى 1..240، ثم نرجع لرقم الربع في alquran.cloud
+ // في alquran.cloud: hizbQuarter 1 هو أول ربع في البقرة (البقرة 1)
+ const now = new Date();
+ const startOfYear = new Date(now.getFullYear(), 0, 1);
+ const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
+ const rub = ((dayOfYear - 1) % 240) + 1; // 1..240
+ return rub;
+}
+
 async function loadWird(){
  const wirdText = document.getElementById("wirdText");
  const wirdProgress = document.getElementById("wirdProgress");
@@ -742,11 +755,7 @@ async function loadWird(){
  wirdText.innerHTML = '<div class="wird-loading">جاري تحميل ورد اليوم...</div>';
  if(wirdProgress) wirdProgress.textContent = "";
 
- const now = new Date();
- const startOfYear = new Date(now.getFullYear(), 0, 1);
- const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
- let rubIndex = dayOfYear % 240;
- if(rubIndex === 0) rubIndex = 240;
+ const rubIndex = getWirdRubIndex();
  const cacheKey = WIRD_KEY + "_" + rubIndex;
 
  let rubData = null;
@@ -765,7 +774,8 @@ async function loadWird(){
      ayahs: json.data.ayahs.map(a => ({
       numberInSurah: a.numberInSurah,
       text: a.text,
-      surahName: a.surah?.name || ""
+      surahName: a.surah?.name || "",
+      surahNumber: a.surah?.number || 0
      }))
     };
     localStorage.setItem(cacheKey, JSON.stringify(rubData));
@@ -778,11 +788,19 @@ async function loadWird(){
   return;
  }
 
+ // عرض: عند بداية سورة جديدة نضيف البسملة في سطر لوحدها، ثم اسم السورة، ثم الآيات
  const parts = [];
  let lastSurah = null;
- rubData.ayahs.forEach(a => {
-  if(a.surahName && a.surahName !== lastSurah && a.numberInSurah === 1){
-   parts.push(`\n\n﴿ سورة ${a.surahName} ﴾\n\n`);
+ const basmala = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+
+ rubData.ayahs.forEach((a, idx) => {
+  const isNewSurah = a.surahName && a.surahName !== lastSurah && a.numberInSurah === 1;
+  if(isNewSurah){
+   // البسملة لا توضع لسورة التوبة (رقم 9)
+   if(a.surahNumber !== 9){
+    parts.push(`<span class="basmala">${basmala}</span>`);
+   }
+   parts.push(`<span class="basmala">﴿ سورة ${a.surahName} ﴾</span>`);
    lastSurah = a.surahName;
   }
   parts.push(`${a.text} <span class="ayah-num">${a.numberInSurah}</span> `);
