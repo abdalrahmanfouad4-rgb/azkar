@@ -1,5 +1,13 @@
-const CACHE_NAME = "azkar-offline-v1";
-const ASSETS = ["./", "./index.html", "./e10038fc-2933-475d-8b5a-8fc5500fbf27.png"];
+const CACHE_NAME = "azkar-offline-v2";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./favicon.png",
+  "./apple-touch-icon.png",
+  "./icon-192.png",
+  "./icon-512.png"
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
